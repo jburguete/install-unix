@@ -695,7 +695,7 @@ if ($os eq "Linux")
                      "vulkan-validationlayers", "glslang-progs",
                      "mesa-dri",                "xserver-xorg",
                      "xfce4",                   "sddm",
-                     "vim-gtk3",                "gnome-calculator",
+                     "vim",                     "gnome-calculator",
                      "gdb",                     "meld",
                      "graphviz",                "doxygen",
                      "wget",                    "firefox",
