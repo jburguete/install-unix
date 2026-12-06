@@ -996,7 +996,7 @@ elsif ($os eq "GNU")
                  "xserver-xorg-video-vesa", "xorg",
                  "icewm",                   "nedit"
                 );
-    virt(kvm => "xserver-xorg-video-qxl");
+    virt();
 }
 elsif ($os eq "Haiku")
 {
