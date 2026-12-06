@@ -102,6 +102,7 @@ Actualmente están soportados los siguientes sistemas de tipo UNIX:
 * Alpine Linux 3.24
 * Arch Linux
 * Bianbu Linux 3.0
+* Chimera Linux
 * Debian Hurd 14
 * Debian Linux 13 
 * Devuan Linux 6
@@ -115,11 +116,13 @@ Actualmente están soportados los siguientes sistemas de tipo UNIX:
 * Manjaro Linux
 * Microsoft Windows 11 + MSYS2
 * NetBSD 11.0
+* NixOS 26.05
 * OpenBSD 8.0
 * OpenIndiana Hipster
 * OpenSUSE Linux Leap 16.0
 * RedoxOS 0.9
-* Xubuntu Linux 26.10
+* Ubuntu Linux 26.04
+* Void Linux
 
 Otras versiones de estos sistemas operativos u otras distribuciones podrían
 funcionar pero no han sido probadas.
