@@ -668,38 +668,45 @@ if ($os eq "Linux")
     }
     elsif ($dist eq "chimera")
     {
+        @preinstall = (
+                       "apk add chimera-repo-user;",
+                       "apk update"
+                      );
         @install = ("apk", "add");
         @clean   = ("apk", "cache", "clean");
         @update  = ("apk", "update");
         @upgrade = ("apk", "upgrade");
         @find    = ("apk", "search");
         @packages = (
-                     "gmake",               "gsed",
-                     "autoconf",            "autoconf-archive",
-                     "automake",            "pkgconf",
-                     "clang",               "llvm",
-                     "meson",               "ninja",
-                     "git",                 "subversion",
-                     "libxml2-devel",       "glib-devel",
-                     "json-glib-devel",     "gettext-devel",
-                     "sqlite-devel",        "gsl-devel",
-                     "libgtop-devel",       "gtk+3-devel",
-                     "gtk4-devel",          "glfw-devel",
-                     "sdl2-devel",          "sdl3-devel",
-                     "glew-devel",          "vulkan-headers",
-                     "vulkan-loader-devel", "vulkan-validationlayers",
-                     "glslang-progs",       "mesa-dri",
-                     "openmpi-devel",       "xorg",
-                     "xfce4",               "lightdm",
-                     "lightdm-gtk-greeter", "gvim",
-                     "indent",              "perl-tidy",
-                     "galculator",          "gdb",
-                     "meld",                "graphviz",
-                     "doxygen",             "wget",
-                     "firefox",             "thunderbird",
-                     "imagemagick",         "gimp",
-                     "mpv",                 "libreoffice"
+                     "gmake",                   "gsed",
+                     "autoconf",                "autoconf-archive",
+                     "automake",                "pkgconf",
+                     "clang",                   "clang-tools-extra",
+                     "llvm",                    "meson",
+                     "ninja",                   "git",
+                     "subversion",              "libxml2-devel",
+                     "glib-devel",              "json-glib-devel",
+                     "gettext-devel",           "sqlite-devel",
+                     "gsl-devel",               "libgtop-devel",
+                     "gtk+3-devel",             "gtk4-devel",
+                     "glfw-devel",              "sdl2-devel",
+                     "sdl3-devel",              "glew-devel",
+                     "vulkan-headers",          "vulkan-loader-devel",
+                     "vulkan-validationlayers", "glslang-progs",
+                     "mesa-dri",                "xserver-xorg",
+                     "xfce4",                   "sddm",
+                     "vim-gtk3",                "gnome-calculator",
+                     "gdb",                     "meld",
+                     "graphviz",                "doxygen",
+                     "wget",                    "firefox",
+                     "thunderbird",             "imagemagick",
+                     "gimp",                    "mpv",
+                     "libreoffice"
                     );
+        @postinstall = (
+                        "dinitctl enable sddm;",
+                        "cpan -T -i Perl::Tidy"
+                       );
     }
     elsif ($dist eq "nixos")
     {
