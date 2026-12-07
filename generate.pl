@@ -629,6 +629,7 @@ if ($os eq "Linux")
     elsif ($dist eq "alpine")
     {
         @install = ("apk", "add");
+        @clean   = ("apk", "cache", "purge");
         @update  = ("apk", "update");
         @upgrade = (
                     "echo", "'To", "upgrade", "change", "version", "in",
@@ -668,45 +669,73 @@ if ($os eq "Linux")
     }
     elsif ($dist eq "chimera")
     {
-        @preinstall = (
-                       "apk add chimera-repo-user;",
-                       "apk update"
-                      );
-        @install = ("apk", "add");
-        @clean   = ("apk", "cache", "clean");
-        @update  = ("apk", "update");
-        @upgrade = ("apk", "upgrade");
-        @find    = ("apk", "search");
+        @preinstall = ("apk add chimera-repo-user;", "apk update");
+        @install    = ("apk",                        "add");
+        @clean      = ("apk", "cache", "purge");
+        @update     = ("apk", "update");
+        @upgrade    = ("apk", "upgrade");
+        @find       = ("apk", "search");
         @packages = (
-                     "gmake",                   "gsed",
-                     "autoconf",                "autoconf-archive",
-                     "automake",                "pkgconf",
-                     "clang",                   "clang-tools-extra",
-                     "llvm",                    "meson",
-                     "ninja",                   "git",
-                     "subversion",              "libxml2-devel",
-                     "glib-devel",              "json-glib-devel",
-                     "gettext-devel",           "sqlite-devel",
-                     "gsl-devel",               "libgtop-devel",
-                     "gtk+3-devel",             "gtk4-devel",
-                     "glfw-devel",              "sdl2-devel",
-                     "sdl3-devel", "fonts-liberation-otf",        "glew-devel",
-                     "vulkan-headers",          "vulkan-loader-devel",
-                     "vulkan-validationlayers", "glslang-progs",
-                     "mesa-dri",                "xserver-xorg",
-                     "xfce4",                   "sddm",
-                     "vim",                     "gnome-calculator",
-                     "gdb",                     "meld",
-                     "graphviz",                "doxygen",
-                     "wget",                    "firefox",
-                     "thunderbird",             "imagemagick",
-                     "gimp",                    "mpv",
+                     "gmake",
+                     "gsed",
+                     "autoconf",
+                     "autoconf-archive",
+                     "automake",
+                     "pkgconf",
+                     "clang",
+                     "clang-tools-extra",
+                     "llvm",
+                     "meson",
+                     "ninja",
+                     "git",
+                     "subversion",
+                     "libxml2-devel",
+                     "glib-devel",
+                     "json-glib-devel",
+                     "gettext-devel",
+                     "sqlite-devel",
+                     "gsl-devel",
+                     "libgtop-devel",
+                     "gtk+3-devel",
+                     "gtk4-devel",
+                     "glfw-devel",
+                     "sdl2-devel",
+                     "sdl3-devel",
+                     "fonts-liberation-otf",
+                     "glew-devel",
+                     "vulkan-headers",
+                     "vulkan-loader-devel",
+                     "vulkan-validationlayers",
+                     "glslang-progs",
+                     "mesa-dri",
+                     "xserver-xorg",
+                     "xfce4",
+                     "sddm",
+                     "vim",
+                     "gnome-calculator",
+                     "gdb",
+                     "meld",
+                     "texlive-collection-latexextra",
+                     "texlive-collection-luatex",
+                     "texlive-collection-publishers",
+                     "texlive-collection-fontsrecommended",
+                     "texlive-collection-pstricks",
+                     "texlive-collection-langspanish",
+                     "texlive-collection-langfrench",
+                     "texlive-collection-langenglish",
+                     "texlive-collection-langitalian",
+                     "texlive-collection-binextra",
+                     "graphviz",
+                     "doxygen",
+                     "wget",
+                     "firefox",
+                     "thunderbird",
+                     "imagemagick",
+                     "gimp",
+                     "mpv",
                      "libreoffice"
                     );
-        @postinstall = (
-                        "dinitctl enable sddm;",
-                        "cpan -T -i Perl::Tidy"
-                       );
+        @postinstall = ("dinitctl enable sddm;", "cpan -T -i Perl::Tidy");
     }
     elsif ($dist eq "nixos")
     {
@@ -1126,7 +1155,7 @@ elsif ($os =~ /^UCRT64/)
                  $mingw . "glfw",
                  $mingw . "SDL2",
                  $mingw . "sdl3",
-		 $mingw . "ttf-dejavu",
+                 $mingw . "ttf-dejavu",
                  $mingw . "glew",
                  $mingw . "vulkan-loader",
                  $mingw . "vulkan-headers",
