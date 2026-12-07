@@ -34,7 +34,7 @@
 #15 Debian Hurd
 #14 Debian Linux
 #14 Devuan Linux
-#14 Dragonfly BSD
+#16 Dragonfly BSD
 #16 Fedora Linux
 #16 FreeBSD
 #16 Gentoo Linux
@@ -60,7 +60,7 @@
 #19 Debian Hurd
 #19 Debian Linux
 #19 Devuan Linux
-#18 Dragonfly BSD
+#23 Dragonfly BSD
 #22 Fedora Linux
 #19 FreeBSD
 #22 Gentoo Linux
