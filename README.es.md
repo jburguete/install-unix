@@ -102,6 +102,7 @@ Actualmente están soportados los siguientes sistemas de tipo UNIX:
 * Alpine Linux 3.24
 * Arch Linux
 * Bianbu Linux 3.0
+* CachyOS Linux
 * Chimera Linux
 * Debian Hurd 14
 * Debian Linux 13 

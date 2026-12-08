@@ -4,6 +4,7 @@
 #Alpine Linux 3.24
 #Arch Linux
 #Bianbu Linux 3.0
+#CachyOS Linux
 #Chimera Linux
 #Debian Hurd 14
 #Debian Linux 13
@@ -30,6 +31,7 @@
 #15 Alpine Linux
 #16 Arch Linux
 #14 Bianbu Linux
+#16 CachyOS Linux
 #-  Chimera Linux
 #15 Debian Hurd
 #14 Debian Linux
@@ -49,13 +51,14 @@
 #15 OpenIndiana
 #15 OpenSUSE Linux
 #13 RedoxOS
-#16 Xubuntu Linux
+#16 Ubuntu Linux
 #15 Void Linux
 
 #CLang versions
 #22 Alpine Linux
 #22 Arch Linux
 #20 Bianbu Linux
+#22 CachyOS Linux
 #23 Chimera Linux
 #19 Debian Hurd
 #19 Debian Linux
@@ -75,7 +78,7 @@
 #21 OpenIndiana
 #19 OpenSUSE Linux
 #21 RedoxOS
-#22 Xubuntu Linux
+#22 Ubuntu Linux
 #21 Void Linux
 
 use strict;
@@ -145,40 +148,36 @@ my @moz_esr_apt = (
                    "thunderbird-l10n-es-es"
                   );
 my @arch_base = (
-                 "patch",                    "autoconf",
-                 "autoconf-archive",         "automake",
-                 "pkgconf",                  "gcc",
-                 "gcc-fortran",              "clang",
-                 "llvm",                     "make",
-                 "meson",                    "git",
-                 "subversion",               "libxml2",
-                 "glib2",                    "json-glib",
-                 "sqlite",                   "gsl",
-                 "libgtop",                  "gtk3",
-                 "gtk4",                     "glfw-x11",
-                 "sdl2",                     "sdl3",
-                 "ttf-liberation",           "glew",
-                 "vulkan-headers",           "openmpi",
-                 "xfce4-screensaver",        "xfce4-cpugraph-plugin",
-                 "xfce4-netload-plugin",     "xfce4-systemload-plugin",
-                 "xfce4-weather-plugin",     "xfce4-xkb-plugin",
-                 "xfce4-pulseaudio-plugin",  "gvim",
-                 "indent",                   "perl-tidy",
-                 "galculator",               "maxima",
-                 "valgrind",                 "gdb",
-                 "meld",                     "texlive-core",
-                 "texlive-fontsrecommended", "texlive-latexextra",
-                 "texlive-publishers",       "texlive-pstricks",
-                 "texlive-luatex",           "texlive-langspanish",
-                 "texlive-langfrench",       "graphviz",
-                 "texlive-binextra",         "evince",
-                 "doxygen",                  "wget",
-                 "firefox",                  "firefox-i18n-es-es",
-                 "firefox-ublock-origin",    "thunderbird",
-                 "thunderbird-i18n-es-es",   "imagemagick",
-                 "gimp",                     "mpv",
-                 "libreoffice-still",        "libreoffice-still-es",
-                 "spamassassin"
+                 "patch",                "autoconf",
+                 "autoconf-archive",     "automake",
+                 "pkgconf",              "gcc",
+                 "gcc-fortran",          "clang",
+                 "llvm",                 "make",
+                 "meson",                "git",
+                 "subversion",           "libxml2",
+                 "glib2",                "json-glib",
+                 "sqlite",               "gsl",
+                 "libgtop",              "gtk3",
+                 "gtk4",                 "glfw-x11",
+                 "sdl2",                 "sdl3",
+                 "ttf-liberation",       "glew",
+                 "vulkan-headers",       "openmpi",
+                 "gvim",                 "indent",
+                 "perl-tidy",            "galculator",
+                 "maxima",               "valgrind",
+                 "gdb",                  "meld",
+                 "texlive-core",         "texlive-fontsrecommended",
+                 "texlive-latexextra",   "texlive-publishers",
+                 "texlive-pstricks",     "texlive-luatex",
+                 "texlive-langspanish",  "texlive-langfrench",
+                 "graphviz",             "texlive-binextra",
+                 "evince",               "doxygen",
+                 "wget",                 "firefox",
+                 "firefox-i18n-es-es",   "firefox-ublock-origin",
+                 "thunderbird",          "thunderbird-i18n-es-es",
+                 "imagemagick",          "gimp",
+                 "mpv",                  "libreoffice-still",
+                 "libreoffice-still-es", "spamassassin"
                 );
 my @freebsd_base = (
                     "gsed",                 "patch",
@@ -310,7 +309,7 @@ if ($os eq "Linux")
         virt(vbox => "virtualbox-guest-x11",
              kvm  => ["mesa-vulkan-drivers", "qemu-guest-agent"]);
     }
-    elsif ($dist eq "manjaro")
+    elsif ($dist eq "manjaro" || $dist eq "cachyos")
     {
         @install  = ("pacman", "-S");
         @clean    = ("pacman", "-Rs", "\$(pacman", "-Qdtq);", "pacman", "-Scc");
@@ -322,18 +321,12 @@ if ($os eq "Linux")
     }
     elsif ($dist eq "arch")
     {
-        @install = ("pacman", "-S");
-        @clean   = ("pacman", "-Rs", "\$(pacman", "-Qdtq);", "pacman", "-Scc");
-        @update  = ("pacman", "-Sy", "archlinux-keyring;", "pacman", "-Syu");
-        @find    = ("pacman", "-Ss");
-        @packages = (
-                     @arch_base,        "xf86-video-vesa",
-                     "xorg-server",     "pulseaudio",
-                     "pulseaudio-alsa", "pavucontrol",
-                     "xfce4",           "lightdm",
-                     "lightdm-gtk-greeter"
-                    );
-        @postinstall = ("systemctl enable lightdm.service");
+        @install  = ("pacman", "-S");
+        @clean    = ("pacman", "-Rs", "\$(pacman", "-Qdtq);", "pacman", "-Scc");
+        @update   = ("pacman", "-Sy", "archlinux-keyring;", "pacman", "-Syu");
+        @find     = ("pacman", "-Ss");
+        @packages = (@arch_base, "gnome", "gdm", "xorg-xwayland");
+        @postinstall = ("systemctl enable gdm.service");
         virt(vbox => "virtualbox-guest-utils",
              kvm  => ["vulkan-virtio", "qemu-guest-agent"]);
     }
@@ -449,11 +442,8 @@ if ($os eq "Linux")
                      "SDL3-devel",         "liberation-fonts",
                      "glew-devel",         "vulkan",
                      "vulkan-devel",       "glslang-devel",
-                     "mpich-devel",        "xf86-input-keyboard",
-                     "xf86-input-mouse",   "xf86-input-evdev",
-                     "xf86-video-vesa",    "xorg-x11",
-                     "xfce4-session",      "xfce4-terminal",
-                     "lightdm",            "xfce4-panel-plugin-pulseaudio",
+                     "mpich-devel",        "patterns-kde-kde_plasma",
+                     "sddm",               "konsole",
                      "nedit",              "gvim",
                      "indent",             "perl-Perl-Tidy",
                      "galculator",         "maxima-xmaxima",
@@ -514,20 +504,11 @@ if ($os eq "Linux")
                      "media-libs/glew",
                      "media-libs/vulkan-layers",
                      "media-fonts/liberation-fonts",
-                     "x11-drivers/xf86-input-evdev",
-                     "x11-drivers/xf86-input-libinput",
-                     "x11-drivers/xf86-input-synaptics",
-                     "x11-drivers/xf86-video-vesa",
-                     "xfce-base/xfce4-meta",
-                     "xfce-extra/xfce4-notifyd",
-                     "xfce-extra/xfce4-screensaver",
-                     "xfce-extra/xfce4-screenshooter",
-                     "xfce-extra/xfce4-cpugraph-plugin",
-                     "xfce-extra/xfce4-netload-plugin",
-                     "xfce-extra/xfce4-pulseaudio-plugin",
-                     "xfce-extra/xfce4-systemload-plugin",
-                     "xfce-extra/xfce4-weather-plugin",
-                     "xfce-extra/xfce4-xkb-plugin",
+                     "gui-wm/sway",
+                     "gui-apps/waybar",
+                     "gui-apps/foot",
+                     "gui-apps/wofi",
+                     "x11-base/xwayland",
                      "app-editors/vim",
                      "app-editors/gvim",
                      "app-editors/nedit",
@@ -654,8 +635,8 @@ if ($os eq "Linux")
                      "glew-devel",          "vulkan-headers",
                      "vulkan-loader-devel", "vulkan-validationlayers",
                      "glslang-progs",       "mesa-dri",
-                     "xserver-xorg",        "xfce4",
-                     "sddm",                "vim",
+                     "gnome",               "gdm",
+                     "xwayland",            "vim",
                      "gnome-calculator",    "gdb",
                      "meld",                "graphviz",
                      "doxygen",             "wget",
@@ -663,7 +644,7 @@ if ($os eq "Linux")
                      "imagemagick",         "gimp",
                      "mpv",                 "libreoffice"
                     );
-        @postinstall = ("dinitctl enable sddm;", "cpan -T -i Perl::Tidy");
+        @postinstall = ("dinitctl enable gdm;", "cpan -T -i Perl::Tidy");
     }
     elsif ($dist eq "nixos")
     {
@@ -679,7 +660,7 @@ pkgs.mkShell {
   ];
   buildInputs = with pkgs; [
     libxml2 glib json-glib gettext sqlite gsl libgtop
-    gtk3 gtk4 glfw sdl2 SDL3 glew
+    gtk3 gtk4 glfw sdl2 SDL3 glew liberation_ttf
     vulkan-headers vulkan-loader vulkan-validation-layers
     mpich
   ];
