@@ -309,15 +309,23 @@ if ($os eq "Linux")
         virt(vbox => "virtualbox-guest-x11",
              kvm  => ["mesa-vulkan-drivers", "qemu-guest-agent"]);
     }
-    elsif ($dist eq "manjaro" || $dist eq "cachyos")
+    elsif ($dist eq "bianbu")
     {
-        @install  = ("pacman", "-S");
-        @clean    = ("pacman", "-Rs", "\$(pacman", "-Qdtq);", "pacman", "-Scc");
-        @update   = ("pacman", "-Syu");
-        @find     = ("pacman", "-Ss");
-        @packages = @arch_base;
-        virt(vbox => "virtualbox-guest-utils",
-             kvm  => ["vulkan-virtio", "qemu-guest-agent"]);
+        system("apt", "install", "aptitude") if (!(-x "/usr/bin/aptitude"));
+        @install = ("apt", "install");
+        @clean   = ("apt", "autoremove", "--purge;", "apt", "clean");
+        @update  = ("apt", "update");
+        @upgrade = ("apt", "upgrade");
+        @find    = ("apt", "search");
+        @packages = (
+                     @apt_base,     "libsdl3-dev",
+                     "xmaxima",     "webext-ublock-origin-chromium",
+                     "gimp",        "gnumeric",
+                     "libreoffice", "libreoffice-l10n-es",
+                     "spamassassin"
+                    );
+        virt(vbox => "virtualbox-guest-x11",
+             kvm  => ["mesa-vulkan-drivers", "qemu-guest-agent"]);
     }
     elsif ($dist eq "arch")
     {
@@ -328,7 +336,17 @@ if ($os eq "Linux")
         @packages = (@arch_base, "gnome", "gdm", "xorg-xwayland");
         @postinstall = ("systemctl enable gdm.service");
         virt(vbox => "virtualbox-guest-utils",
-             kvm  => ["vulkan-virtio", "qemu-guest-agent"]);
+             kvm  => ["vulkan-virtio", "vulkan-swrast", "qemu-guest-agent"]);
+    }
+    elsif ($dist eq "manjaro" || $dist eq "cachyos")
+    {
+        @install  = ("pacman", "-S");
+        @clean    = ("pacman", "-Rs", "\$(pacman", "-Qdtq);", "pacman", "-Scc");
+        @update   = ("pacman", "-Syu");
+        @find     = ("pacman", "-Ss");
+        @packages = @arch_base;
+        virt(vbox => "virtualbox-guest-utils",
+             kvm  => ["vulkan-virtio", "vulkan-swrast", "qemu-guest-agent"]);
     }
     elsif ($dist eq "fedora")
     {
@@ -550,24 +568,6 @@ if ($os eq "Linux")
         unshift @preinstall,
           "echo 'VIDEO_CARDS=\"virgl\"' >> /etc/portage/make.conf\n"
           if ($mach eq "kvm");
-    }
-    elsif ($dist eq "bianbu")
-    {
-        system("apt", "install", "aptitude") if (!(-x "/usr/bin/aptitude"));
-        @install = ("apt", "install");
-        @clean   = ("apt", "autoremove", "--purge;", "apt", "clean");
-        @update  = ("apt", "update");
-        @upgrade = ("apt", "upgrade");
-        @find    = ("apt", "search");
-        @packages = (
-                     @apt_base,     "libsdl3-dev",
-                     "xmaxima",     "webext-ublock-origin-chromium",
-                     "gimp",        "gnumeric",
-                     "libreoffice", "libreoffice-l10n-es",
-                     "spamassassin"
-                    );
-        virt(vbox => "virtualbox-guest-x11",
-             kvm  => ["mesa-vulkan-drivers", "qemu-guest-agent"]);
     }
     elsif ($dist eq "alpine")
     {
