@@ -9,7 +9,7 @@
 #Debian Linux 13
 #Devuan Linux 6
 #Dragonfly BSD 6.4
-#Fedora Linux 44
+#Fedora Linux 45
 #FreeBSD 15.1
 #Gentoo Linux
 #Haiku
@@ -61,7 +61,7 @@
 #19 Debian Linux
 #19 Devuan Linux
 #23 Dragonfly BSD
-#22 Fedora Linux
+#23 Fedora Linux
 #19 FreeBSD
 #22 Gentoo Linux
 #23 Haiku
@@ -345,7 +345,7 @@ if ($os eq "Linux")
                     "dnf",            "upgrade",
                     "--refresh;",     "dnf",
                     "system-upgrade", "download",
-                    "--releasever",   "44;",
+                    "--releasever",   "45;",
                     "dnf",            "system-upgrade",
                     "reboot"
                    );
