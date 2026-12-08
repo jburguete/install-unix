@@ -185,18 +185,19 @@ my @freebsd_base = (
                     "bash",                 "autoconf",
                     "autoconf-archive",     "automake",
                     "pkgconf",              "gcc16",
-                    "gmake",                "meson",
-                    "git",                  "subversion",
-                    "libxml2",              "gettext-tools",
-                    "glib",                 "json-glib",
-                    "sqlite3",              "gsl",
-                    "libgtop",              "gtk3",
-                    "gtk4",                 "glfw",
-                    "sdl2",                 "sdl3",
-                    "liberation-fonts-ttf", "glew",
-                    "vulkan-headers",       "vulkan-loader",
-                    "vulkan-tools",         "glslang",
-                    "mpich",                "xorg-minimal",
+                    "llvm23",               "gmake",
+                    "meson",                "git",
+                    "subversion",           "libxml2",
+                    "gettext-tools",        "glib",
+                    "json-glib",            "sqlite3",
+                    "gsl",                  "libgtop",
+                    "gtk3",                 "gtk4",
+                    "glfw",                 "sdl2",
+                    "sdl3",                 "liberation-fonts-ttf",
+                    "glew",                 "vulkan-headers",
+                    "vulkan-loader",        "vulkan-tools",
+                    "glslang",              "mpich",
+                    "xf86-input-evdev",     "xorg-minimal",
                     "xfce",                 "lightdm",
                     "lightdm-gtk-greeter",  "lightdm-gtk-greeter-settings",
                     "xfce4-screensaver",    "xfce4-cpugraph-plugin",
@@ -756,22 +757,16 @@ EOF
 elsif ($os eq "FreeBSD")
 {
     @install = ("pkg", "install");
-    @clean = (
-              "pkg", "autoremove;",
-              "pkg", "clean", "-a"
-             );
-    @update = (
-               "pkg",            "update;", "pkg",            "upgrade"
-              );
-    @find = ("pkg", "search");
+    @clean   = ("pkg", "autoremove;", "pkg", "clean", "-a");
+    @update  = ("pkg", "update;",     "pkg", "upgrade");
+    @find    = ("pkg", "search");
     @packages = (
-                 @freebsd_base,             "utouch-kmod",
-                 "xf86-input-evdev",        "vulkan-validation-layers",
-                 "xfce4-pulseaudio-plugin", "maxima",
-                 "firefox-esr",             "thunderbird",
-                 "ImageMagick7",            "gimp",
-                 "mpv",                     "libreoffice",
-                 "es-libreoffice"
+                 @freebsd_base,              "utouch-kmod",
+                 "vulkan-validation-layers", "xfce4-pulseaudio-plugin",
+                 "maxima",                   "firefox-esr",
+                 "thunderbird",              "ImageMagick7",
+                 "gimp",                     "mpv",
+                 "libreoffice",              "es-libreoffice"
                 );
     @postinstall = ("echo dbus_enable=\"YES\" >> /etc/rc.conf");
     $mach = virt(vbox => "virtualbox-ose-additions",
@@ -881,12 +876,11 @@ elsif ($os eq "OpenBSD")
 }
 elsif ($os eq "DragonFly")
 {
-    @install = ("pkg", "install");
-    @clean   = ("pkg", "autoremove;", "pkg", "clean", "-a");
-    @update  = ("pkg", "update;",     "pkg", "upgrade");
-    @find    = ("pkg", "search");
-    @packages =
-      (@freebsd_base, "llvm23", "xf86-input-keyboard", "xf86-input-mouse");
+    @install  = ("pkg", "install");
+    @clean    = ("pkg", "autoremove;", "pkg", "clean", "-a");
+    @update   = ("pkg", "update;",     "pkg", "upgrade");
+    @find     = ("pkg", "search");
+    @packages = (@freebsd_base);
     @postinstall = (
                     "echo 'dbus_enable=\"YES\"' >> /etc/rc.conf;",
                     "echo 'moused_enable=\"YES\"' >> /etc/rc.conf;",
