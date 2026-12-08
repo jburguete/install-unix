@@ -40,7 +40,7 @@
 #16 Fedora Linux
 #16 FreeBSD
 #16 Gentoo Linux
-#13 Haiku
+#15 Haiku
 #14 Linux Mint
 #15 MacOS Tahoe + MacPorts
 #14 Manjaro Linux
