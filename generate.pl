@@ -757,17 +757,12 @@ elsif ($os eq "FreeBSD")
 {
     @install = ("pkg", "install");
     @clean = (
-              "rm",  "-rf",   "/var/db/freebsd-update/*;", "pkg", "autoremove;",
+              "pkg", "autoremove;",
               "pkg", "clean", "-a"
              );
     @update = (
-               "freebsd-update", "fetch;",  "freebsd-update", "install;",
                "pkg",            "update;", "pkg",            "upgrade"
               );
-    @upgrade = (
-                "freebsd-update", "-r", "15.1-RELEASE", "upgrade;",
-                "freebsd-update", "install"
-               );
     @find = ("pkg", "search");
     @packages = (
                  @freebsd_base,             "utouch-kmod",
