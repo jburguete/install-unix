@@ -609,7 +609,7 @@ if ($os eq "Linux")
                      "gimp",                "mpv",
                      "libreoffice"
                     );
-        @postinstall = ("dinitctl enable gdm;", "cpan -T -i Perl::Tidy");
+        @postinstall = ("dinitctl enable gdm");
         set_apk();
     }
     elsif ($dist eq "nixos")
