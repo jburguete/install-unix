@@ -601,12 +601,13 @@ if ($os eq "Linux")
                      "glslang-progs",       "mesa-dri",
                      "gnome",               "gdm",
                      "xwayland",            "vim",
-                     "gnome-calculator",    "gdb",
-                     "meld",                "graphviz",
-                     "doxygen",             "wget",
-                     "firefox",             "thunderbird",
-                     "imagemagick",         "gimp",
-                     "mpv",                 "libreoffice"
+                     "perltidy",            "gnome-calculator",
+                     "gdb",                 "meld",
+                     "graphviz",            "doxygen",
+                     "wget",                "firefox",
+                     "thunderbird",         "imagemagick",
+                     "gimp",                "mpv",
+                     "libreoffice"
                     );
         @postinstall = ("dinitctl enable gdm;", "cpan -T -i Perl::Tidy");
         set_apk();
