@@ -266,7 +266,6 @@ if ($os eq "Linux")
         close($fh);
     }
     print "Dist=$dist\n";
-
     if ($dist eq "debian" || $dist eq "devuan")
     {
         system("apt", "install", "aptitude") if (!(-x "/usr/bin/aptitude"));
