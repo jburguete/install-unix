@@ -305,17 +305,18 @@ if ($os eq "Linux")
     }
     elsif ($dist eq "arch")
     {
-        set_pacman(
-             update => ["pacman", "-Sy", "archlinux-keyring;", "pacman", "-Syu"]
-        );
+        set_pacman(keyrings => ["archlinux-keyring"]);
         @packages    = (@arch_base, "gnome", "gdm", "xorg-xwayland");
         @postinstall = ("systemctl enable gdm.service");
     }
-    elsif ($dist eq "manjaro" || $dist eq "cachyos")
+    elsif ($dist eq "manjaro")
     {
-        my $kr = $dist eq "manjaro" ? "manjaro-keyring" : "cachyos-keyring";
-        set_pacman(update =>
-              ["pacman", "-Sy", "archlinux-keyring", "$kr;", "pacman", "-Syu"]);
+        set_pacman(keyrings => ["archlinux-keyring", "manjaro-keyring"]);
+        @packages = @arch_base;
+    }
+    elsif ($dist eq "cachyos")
+    {
+        set_pacman(keyrings => ["archlinux-keyring", "cachyos-keyring"]);
         @packages = @arch_base;
     }
     elsif ($dist eq "fedora")
@@ -982,7 +983,7 @@ elsif ($os eq "Darwin")
 }
 elsif ($os =~ /^UCRT64/)
 {
-    set_pacman(no_virt => 1);
+    set_pacman(keyrings => ["msys2-keyring"], no_virt => 1);
     my $mingw = "ucrt64/mingw-w64-ucrt-x86_64-";
     @packages = (
                  "zip",
@@ -1080,8 +1081,17 @@ sub set_pacman
     my (%args) = @_;
     @install = ("pacman", "-S");
     @clean   = ("pacman", "-Rs", "\$(pacman", "-Qdtq);", "pacman", "-Scc");
-    @update  = $args{update} ? @{$args{update}} : ("pacman", "-Syu");
-    @find    = ("pacman", "-Ss");
+    if ($args{keyrings})
+    {
+        my @kr = @{$args{keyrings}};
+        $kr[-1] .= ";";
+        @update = ("pacman", "-Sy", @kr, "pacman", "-Syu");
+    }
+    else
+    {
+        @update = ("pacman", "-Syu");
+    }
+    @find = ("pacman", "-Ss");
     virt(vbox => "virtualbox-guest-utils",
          kvm  => ["vulkan-virtio", "vulkan-swrast", "qemu-guest-agent"])
       unless $args{no_virt};
