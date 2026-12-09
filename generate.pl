@@ -123,8 +123,9 @@ my @apt_base = (
                );
 my @debian_linux = (
                     @apt_base,      "g++",
-                    "gfortran",     "make",
-                    "meson",        "libsdl3-dev",
+                    "gfortran",     "llvm",
+                    "make",         "meson",
+                    "libsdl3-dev",  "nedit",
                     "xmaxima",      "valgrind",
                     "valgrind-mpi", "gimp",
                     "mpv",          "gnumeric",
@@ -266,56 +267,34 @@ if ($os eq "Linux")
         close($fh);
     }
     print "Dist=$dist\n";
-    if ($dist eq "debian" || $dist eq "devuan")
+    if ($dist eq "debian")
     {
-        system("apt", "install", "aptitude") if (!(-x "/usr/bin/aptitude"));
-        @install  = ("apt", "install");
-        @clean    = ("apt", "autoremove", "--purge;", "apt", "clean");
-        @update   = ("apt", "update");
-        @upgrade  = ("apt", "upgrade");
-        @find     = ("apt", "search");
-        @packages = (@debian_linux, @xfce_apt, @moz_esr_apt, "llvm", "nedit");
-        virt(vbox => "virtualbox-guest-x11",
-             kvm  => ["mesa-vulkan-drivers", "qemu-guest-agent"]);
+        set_apt();
+        @packages =
+          (@debian_linux, @moz_esr_apt, "xwayland", "gnome-core", "gdm3");
+    }
+    elsif ($dist eq "devuan")
+    {
+        set_apt();
+        @packages = (@debian_linux, @xfce_apt, @moz_esr_apt);
     }
     elsif ($dist eq "linuxmint")
     {
-        system("apt", "install", "aptitude") if (!(-x "/usr/bin/aptitude"));
-        @install  = ("apt", "install");
-        @clean    = ("apt", "autoremove", "--purge;", "apt", "clean");
-        @update   = ("apt", "update");
-        @upgrade  = ("apt", "upgrade");
-        @find     = ("apt", "search");
+        set_apt();
         @packages = (@debian_linux, @moz_esr_apt);
-        virt(vbox => "virtualbox-guest-x11",
-             kvm  => ["mesa-vulkan-drivers", "qemu-guest-agent"]);
     }
     elsif ($dist eq "ubuntu")
     {
-        system("sudo", "apt", "install", "aptitude")
-          if (!(-x "/usr/bin/aptitude"));
-        @install = ("apt", "install");
-        @clean   = ("apt", "autoremove", "--purge;", "apt", "clean");
-        @update  = ("apt", "update");
-        @upgrade = ("apt", "upgrade");
-        @find    = ("apt", "search");
+        set_apt();
         @packages = (
-                     @debian_linux,                  "nedit",
-                     "firefox",                      "firefox-locale-es",
-                     "webext-ublock-origin-firefox", "thunderbird",
-                     "thunderbird-locale-es"
+                     @debian_linux,       "firefox",
+                     "firefox-locale-es", "webext-ublock-origin-firefox",
+                     "thunderbird",       "thunderbird-locale-es"
                     );
-        virt(vbox => "virtualbox-guest-x11",
-             kvm  => ["mesa-vulkan-drivers", "qemu-guest-agent"]);
     }
     elsif ($dist eq "bianbu")
     {
-        system("apt", "install", "aptitude") if (!(-x "/usr/bin/aptitude"));
-        @install = ("apt", "install");
-        @clean   = ("apt", "autoremove", "--purge;", "apt", "clean");
-        @update  = ("apt", "update");
-        @upgrade = ("apt", "upgrade");
-        @find    = ("apt", "search");
+        set_apt();
         @packages = (
                      @apt_base,     "libsdl3-dev",
                      "xmaxima",     "webext-ublock-origin-chromium",
@@ -323,29 +302,21 @@ if ($os eq "Linux")
                      "libreoffice", "libreoffice-l10n-es",
                      "spamassassin"
                     );
-        virt(vbox => "virtualbox-guest-x11",
-             kvm  => ["mesa-vulkan-drivers", "qemu-guest-agent"]);
     }
     elsif ($dist eq "arch")
     {
-        @install  = ("pacman", "-S");
-        @clean    = ("pacman", "-Rs", "\$(pacman", "-Qdtq);", "pacman", "-Scc");
-        @update   = ("pacman", "-Sy", "archlinux-keyring;", "pacman", "-Syu");
-        @find     = ("pacman", "-Ss");
-        @packages = (@arch_base, "gnome", "gdm", "xorg-xwayland");
+        set_pacman(
+             update => ["pacman", "-Sy", "archlinux-keyring;", "pacman", "-Syu"]
+        );
+        @packages    = (@arch_base, "gnome", "gdm", "xorg-xwayland");
         @postinstall = ("systemctl enable gdm.service");
-        virt(vbox => "virtualbox-guest-utils",
-             kvm  => ["vulkan-virtio", "vulkan-swrast", "qemu-guest-agent"]);
     }
     elsif ($dist eq "manjaro" || $dist eq "cachyos")
     {
-        @install  = ("pacman", "-S");
-        @clean    = ("pacman", "-Rs", "\$(pacman", "-Qdtq);", "pacman", "-Scc");
-        @update   = ("pacman", "-Syu");
-        @find     = ("pacman", "-Ss");
+        my $kr = $dist eq "manjaro" ? "manjaro-keyring" : "cachyos-keyring";
+        set_pacman(update =>
+              ["pacman", "-Sy", "archlinux-keyring", "$kr;", "pacman", "-Syu"]);
         @packages = @arch_base;
-        virt(vbox => "virtualbox-guest-utils",
-             kvm  => ["vulkan-virtio", "vulkan-swrast", "qemu-guest-agent"]);
     }
     elsif ($dist eq "fedora")
     {
@@ -570,14 +541,11 @@ if ($os eq "Linux")
     }
     elsif ($dist eq "alpine")
     {
-        @install = ("apk", "add");
-        @clean   = ("apk", "cache", "purge");
-        @update  = ("apk", "update");
+        set_apk();
         @upgrade = (
                     "echo", "'To", "upgrade", "change", "version", "in",
                     "/etc/apk/repositories';", "apk", "upgrade", "--available"
                    );
-        @find = ("apk", "search");
         @packages = (
                      "patch",            "autoconf",
                      "autoconf-archive", "automake",
@@ -611,12 +579,9 @@ if ($os eq "Linux")
     }
     elsif ($dist eq "chimera")
     {
+        set_apk();
         @preinstall = ("apk add chimera-repo-user;", "apk update");
-        @install    = ("apk",                        "add");
-        @clean      = ("apk", "cache", "purge");
-        @update     = ("apk", "update");
-        @upgrade    = ("apk", "upgrade");
-        @find       = ("apk", "search");
+        @upgrade    = ("apk",                        "upgrade");
         @packages = (
                      "gmake",               "gsed",
                      "autoconf",            "autoconf-archive",
@@ -736,10 +701,7 @@ EOF
 }
 elsif ($os eq "FreeBSD")
 {
-    @install = ("pkg", "install");
-    @clean   = ("pkg", "autoremove;", "pkg", "clean", "-a");
-    @update  = ("pkg", "update;",     "pkg", "upgrade");
-    @find    = ("pkg", "search");
+    set_pkg();
     @packages = (
                  @freebsd_base,              "utouch-kmod",
                  "vulkan-validation-layers", "xfce4-pulseaudio-plugin",
@@ -751,7 +713,6 @@ elsif ($os eq "FreeBSD")
     @postinstall = ("echo dbus_enable=\"YES\" >> /etc/rc.conf");
     $mach = virt(vbox => "virtualbox-ose-additions",
                  kvm  => ["mesa-dri", "qemu-guest-agent"]);
-
     if ($mach eq "virtualbox")
     {
         push @postinstall, "\necho vboxguest_enable=\"YES\" >> /etc/rc.conf";
@@ -856,10 +817,7 @@ elsif ($os eq "OpenBSD")
 }
 elsif ($os eq "DragonFly")
 {
-    @install  = ("pkg", "install");
-    @clean    = ("pkg", "autoremove;", "pkg", "clean", "-a");
-    @update   = ("pkg", "update;",     "pkg", "upgrade");
-    @find     = ("pkg", "search");
+    set_pkg();
     @packages = (@freebsd_base);
     @postinstall = (
                     "echo 'dbus_enable=\"YES\"' >> /etc/rc.conf;",
@@ -926,12 +884,7 @@ elsif ($os eq "SunOS")
 }
 elsif ($os eq "GNU")
 {
-    system("apt", "install", "aptitude") if (!(-x "/usr/bin/aptitude"));
-    @install = ("apt", "install");
-    @clean   = ("apt", "autoremove", "--purge;", "apt", "clean");
-    @update  = ("apt", "update");
-    @upgrade = ("apt", "upgrade");
-    @find    = ("apt", "search");
+    set_apt(no_virt => 1);
     @packages = (
                  @apt_base,                 "g++",
                  "gfortran",                "make",
@@ -1029,10 +982,7 @@ elsif ($os eq "Darwin")
 }
 elsif ($os =~ /^UCRT64/)
 {
-    @install = ("pacman", "-S");
-    @clean   = ("pacman", "-Rs", "\$(pacman", "-Qdtq);", "pacman", "-Scc");
-    @update  = ("pacman", "-Syu");
-    @find    = ("pacman", "-Ss");
+    set_pacman(no_virt => 1);
     my $mingw = "ucrt64/mingw-w64-ucrt-x86_64-";
     @packages = (
                  "zip",
@@ -1110,6 +1060,48 @@ write_script("clean.sh",   "@clean")        if (@clean);
 write_script("update.sh",  "@update")       if (@update);
 write_script("upgrade.sh", "@upgrade")      if (@upgrade);
 write_script("find.sh",    "@find \"\$@\"") if (@find);
+
+sub set_apt
+{
+    my (%args) = @_;
+    system("apt", "install", "aptitude") if (!(-x "/usr/bin/aptitude"));
+    @install = ("apt", "install");
+    @clean   = ("apt", "autoremove", "--purge;", "apt", "clean");
+    @update  = ("apt", "update");
+    @upgrade = ("apt", "upgrade");
+    @find    = ("apt", "search");
+    virt(vbox => "virtualbox-guest-x11",
+         kvm  => ["mesa-vulkan-drivers", "qemu-guest-agent"])
+      unless $args{no_virt};
+}
+
+sub set_pacman
+{
+    my (%args) = @_;
+    @install = ("pacman", "-S");
+    @clean   = ("pacman", "-Rs", "\$(pacman", "-Qdtq);", "pacman", "-Scc");
+    @update  = $args{update} ? @{$args{update}} : ("pacman", "-Syu");
+    @find    = ("pacman", "-Ss");
+    virt(vbox => "virtualbox-guest-utils",
+         kvm  => ["vulkan-virtio", "vulkan-swrast", "qemu-guest-agent"])
+      unless $args{no_virt};
+}
+
+sub set_apk
+{
+    @install = ("apk", "add");
+    @clean   = ("apk", "cache", "purge");
+    @update  = ("apk", "update");
+    @find    = ("apk", "search");
+}
+
+sub set_pkg
+{
+    @install = ("pkg", "install");
+    @clean   = ("pkg", "autoremove;", "pkg", "clean", "-a");
+    @update  = ("pkg", "update;",     "pkg", "upgrade");
+    @find    = ("pkg", "search");
+}
 
 sub virt
 {
