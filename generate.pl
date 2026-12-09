@@ -269,32 +269,31 @@ if ($os eq "Linux")
     print "Dist=$dist\n";
     if ($dist eq "debian")
     {
-        set_apt();
         @packages =
           (@debian_linux, @moz_esr_apt, "xwayland", "gnome-core", "gdm3");
+        set_apt();
     }
     elsif ($dist eq "devuan")
     {
-        set_apt();
         @packages = (@debian_linux, @xfce_apt, @moz_esr_apt);
+        set_apt();
     }
     elsif ($dist eq "linuxmint")
     {
-        set_apt();
         @packages = (@debian_linux, @moz_esr_apt);
+        set_apt();
     }
     elsif ($dist eq "ubuntu")
     {
-        set_apt();
         @packages = (
                      @debian_linux,       "firefox",
                      "firefox-locale-es", "webext-ublock-origin-firefox",
                      "thunderbird",       "thunderbird-locale-es"
                     );
+        set_apt();
     }
     elsif ($dist eq "bianbu")
     {
-        set_apt();
         @packages = (
                      @apt_base,     "libsdl3-dev",
                      "xmaxima",     "webext-ublock-origin-chromium",
@@ -302,22 +301,23 @@ if ($os eq "Linux")
                      "libreoffice", "libreoffice-l10n-es",
                      "spamassassin"
                     );
+        set_apt();
     }
     elsif ($dist eq "arch")
     {
-        set_pacman(keyrings => ["archlinux-keyring"]);
         @packages    = (@arch_base, "gnome", "gdm", "xorg-xwayland");
         @postinstall = ("systemctl enable gdm.service");
+        set_pacman(keyrings => ["archlinux-keyring"]);
     }
     elsif ($dist eq "manjaro")
     {
-        set_pacman(keyrings => ["archlinux-keyring", "manjaro-keyring"]);
         @packages = @arch_base;
+        set_pacman(keyrings => ["archlinux-keyring", "manjaro-keyring"]);
     }
     elsif ($dist eq "cachyos")
     {
-        set_pacman(keyrings => ["archlinux-keyring", "cachyos-keyring"]);
         @packages = @arch_base;
+        set_pacman(keyrings => ["archlinux-keyring", "cachyos-keyring"]);
     }
     elsif ($dist eq "fedora")
     {
@@ -542,7 +542,6 @@ if ($os eq "Linux")
     }
     elsif ($dist eq "alpine")
     {
-        set_apk();
         @upgrade = (
                     "echo", "'To", "upgrade", "change", "version", "in",
                     "/etc/apk/repositories';", "apk", "upgrade", "--available"
@@ -572,6 +571,7 @@ if ($os eq "Linux")
                      "gnumeric",         "libreoffice",
                      "spamassassin"
                     );
+        set_apk();
         virt(
              vbox => "virtualbox-guest-additions",
              kvm  =>
@@ -580,7 +580,6 @@ if ($os eq "Linux")
     }
     elsif ($dist eq "chimera")
     {
-        set_apk();
         @preinstall = ("apk add chimera-repo-user;", "apk update");
         @upgrade    = ("apk",                        "upgrade");
         @packages = (
@@ -610,6 +609,7 @@ if ($os eq "Linux")
                      "mpv",                 "libreoffice"
                     );
         @postinstall = ("dinitctl enable gdm;", "cpan -T -i Perl::Tidy");
+        set_apk();
     }
     elsif ($dist eq "nixos")
     {
@@ -702,7 +702,6 @@ EOF
 }
 elsif ($os eq "FreeBSD")
 {
-    set_pkg();
     @packages = (
                  @freebsd_base,              "utouch-kmod",
                  "vulkan-validation-layers", "xfce4-pulseaudio-plugin",
@@ -712,6 +711,7 @@ elsif ($os eq "FreeBSD")
                  "libreoffice",              "es-libreoffice"
                 );
     @postinstall = ("echo dbus_enable=\"YES\" >> /etc/rc.conf");
+    set_pkg();
     $mach = virt(vbox => "virtualbox-ose-additions",
                  kvm  => ["mesa-dri", "qemu-guest-agent"]);
     if ($mach eq "virtualbox")
@@ -818,13 +818,13 @@ elsif ($os eq "OpenBSD")
 }
 elsif ($os eq "DragonFly")
 {
-    set_pkg();
     @packages = (@freebsd_base);
     @postinstall = (
                     "echo 'dbus_enable=\"YES\"' >> /etc/rc.conf;",
                     "echo 'moused_enable=\"YES\"' >> /etc/rc.conf;",
                     "echo 'lightdm_enable=\"YES\"' >> /etc/rc.conf"
                    );
+    set_pkg();
     virt();
 }
 elsif ($os eq "SunOS")
@@ -885,7 +885,6 @@ elsif ($os eq "SunOS")
 }
 elsif ($os eq "GNU")
 {
-    set_apt(no_virt => 1);
     @packages = (
                  @apt_base,                 "g++",
                  "gfortran",                "make",
@@ -893,6 +892,7 @@ elsif ($os eq "GNU")
                  "xserver-xorg-video-vesa", "xorg",
                  "icewm",                   "nedit"
                 );
+    set_apt(no_virt => 1);
     virt();
 }
 elsif ($os eq "Haiku")
@@ -983,7 +983,6 @@ elsif ($os eq "Darwin")
 }
 elsif ($os =~ /^UCRT64/)
 {
-    set_pacman(keyrings => ["msys2-keyring"], no_virt => 1);
     my $mingw = "ucrt64/mingw-w64-ucrt-x86_64-";
     @packages = (
                  "zip",
@@ -1043,6 +1042,7 @@ elsif ($os =~ /^UCRT64/)
                  $mingw . "imagemagick",
                  $mingw . "gimp"
                 );
+    set_pacman(keyrings => ["msys2-keyring"], no_virt => 1);
 }
 else
 {
